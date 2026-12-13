@@ -1,6 +1,3 @@
-# Project 6: Image Enhancement in the Frequency Domain
-# المكتبات: numpy للحسابات - Pillow للصور - tkinter للواجهة
-
 import os
 import time
 import tkinter as tk
@@ -33,13 +30,13 @@ def gaussian_low(shape, d0):
 
 def make_filter(name, shape, d0):
     """بيرجع الفلتر H حسب الاسم"""
-    if name == "Low-Pass":                       # بيمرر الترددات الواطية => Blur
+    if name == "Low-Pass":                       
         return gaussian_low(shape, d0)
-    if name == "High-Pass":                      # عكس اللو باس => حواف
+    if name == "High-Pass":                      
         return 1 - gaussian_low(shape, d0)
-    if name == "Band-Pass":                      # اللي بين D0 و 2*D0
+    if name == "Band-Pass":                      
         return gaussian_low(shape, 2 * d0) - gaussian_low(shape, d0)
-    if name == "Homomorphic":                    # بيقلل الإضاءة ويزود التفاصيل
+    if name == "Homomorphic":                    
         D = distance_map(shape)
         gamma_low, gamma_high = 0.5, 2.0
         return (gamma_high - gamma_low) * (1 - np.exp(-(D ** 2) / (d0 ** 2))) + gamma_low
@@ -47,11 +44,11 @@ def make_filter(name, shape, d0):
 
 def apply_filter(img, H):
     """الخطوات الأساسية في الـ Frequency Domain"""
-    F = np.fft.fft2(img)            # 1) الصورة => frequency
-    F = np.fft.fftshift(F)          # 2) نجيب التردد الصفر في النص
-    G = F * H                       # 3) نضرب في الفلتر
-    G = np.fft.ifftshift(G)         # 4) نرجع الترتيب
-    result = np.fft.ifft2(G)        # 5) نرجع للصورة (inverse FFT)
+    F = np.fft.fft2(img)            
+    F = np.fft.fftshift(F)          
+    G = F * H                       
+    G = np.fft.ifftshift(G)         
+    result = np.fft.ifft2(G)        
     return np.real(result)
 
 
@@ -68,25 +65,25 @@ def run_filter_math(name, img, d0):
     H = make_filter(name, img.shape, d0)
 
     if name == "Homomorphic":
-        log_img = np.log1p(img)                   # log
-        filtered = apply_filter(log_img, H)       # فلتر
-        result = np.expm1(filtered)               # exp (عكس اللوج)
+        log_img = np.log1p(img)                   
+        filtered = apply_filter(log_img, H)     
+        result = np.expm1(filtered)               
         return stretch(result), H
 
     result = apply_filter(img, H)
     if name == "Low-Pass":
         return np.clip(result, 0, 255).astype(np.uint8), H
-    return stretch(result), H                     # High و Band فيهم قيم سالبة فنمطها
+    return stretch(result), H                
 
 
 def histogram_equalization(img):
     """Histogram Equalization (في الـ Spatial Domain - من غير FFT)"""
-    hist = np.bincount(img.ravel(), minlength=256)   # عدد البيكسلات لكل درجة رمادي
-    cdf = hist.cumsum()                              # المجموع التراكمي
+    hist = np.bincount(img.ravel(), minlength=256)  
+    cdf = hist.cumsum()                              
     cdf_min = cdf[cdf > 0][0]
     table = (cdf - cdf_min) / (img.size - cdf_min) * 255
     table = np.clip(np.round(table), 0, 255).astype(np.uint8)
-    return table[img]                                # نبدل كل قيمة بالقيمة الجديدة
+    return table[img]                                
 
 
 def spatial_average(img):
@@ -148,28 +145,27 @@ BLUE = "#2d6cdf"
 GREEN = "#2e9e6b"
 ORANGE = "#e08a1e"
 GRAY = "#6b7a90"
-SIZE = 260                      # حجم كل مربع صورة
+SIZE = 260                       
 
 root = tk.Tk()
 root.title("Image Enhancement in the Frequency Domain")
 root.geometry("1100x740")
 
-clean = None                    # الصورة الأصلية
-current = None                  # الصورة الحالية (ممكن عليها ضوضاء)
-result = None                   # آخر نتيجة
-last_name = None                # آخر فلتر اشتغل (للـ slider)
+clean = None                  
+current = None                  
+result = None                   
+last_name = None               
 
 
 def show(array, label, size=SIZE):
     """بيعرض صورة جوه Label"""
     if array is None:
-        array = np.full((size, size), 235, dtype=np.uint8)      # مربع رمادي فاضي
+        array = np.full((size, size), 235, dtype=np.uint8)      
     pic = Image.fromarray(array)
     pic.thumbnail((size, size))
     photo = ImageTk.PhotoImage(pic)
     label.config(image=photo)
-    label.image = photo                                         # لازم نحتفظ بيها
-
+    label.image = photo                                         
 
 def clear_results():
     global result, last_name
@@ -237,7 +233,7 @@ def run_filter(name):
     show(spectrum_image(result), result_spec_label)
     show(histogram_image(current, result), hist_label)
     if H is None:
-        show(None, mask_label)                       # الـ HE مالوش فلتر H
+        show(None, mask_label)                       
     else:
         show((H / H.max() * 255).astype(np.uint8), mask_label)
 

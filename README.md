@@ -161,6 +161,26 @@ PSNR is used to compare an output image with the clean original image. In genera
 - PSNR is a numerical comparison metric; it does not always represent perceived visual quality.
 - The spatial average implementation uses array rolling, so border pixels wrap around to the opposite side.
 
+  
+## Team / Academic Information
+
+**Team Members**
+- Member 1: omar ahmed elghamry
+- Member 2: omar ehab abdelrheem
+- Member 3: omar abdelhakim zakria
+- Member 4: omar mostafa hnedak
+- Member 5: omar karam abdelhady
+- Member 6: omar khalid abdelzaher
+- Member 7: mazen ahmed abdelatti
+- Member 8: mohamed tarek mostafa mohamed
+- Member 9: marwan mohamed salah ahmed
+- Member 10: mohamed saleh hussien 
+
+
+**Course:** [Digital image processing]  
+**University:** [suez canal university]   
+**Academic Year:** [2026/2027]
+
 ## License
 
 This project was developed for educational and academic purposes.
